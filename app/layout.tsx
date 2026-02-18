@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Next.js Starter Kit",
-  description: "Next.js Starter Kit with Tailwind CSS, Convex and Clerk.",
+  title: "NextWave",
+  description: "The Terminal for Modern Publishing.",
 };
 
 export default function RootLayout({
