@@ -1,5 +1,5 @@
-import { DashboardWelcomer } from "@/components/dashboard/DashboardWelcomer";
 import { auth, currentUser } from "@clerk/nextjs/server";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 export default async function DashboardPage() {
@@ -13,7 +13,6 @@ export default async function DashboardPage() {
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center bg-[#080808] text-white overflow-hidden selection:bg-white selection:text-black">
-      <DashboardWelcomer />
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-white/3 blur-3xl" />
         <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-white/20 to-transparent" />
@@ -60,6 +59,23 @@ export default async function DashboardPage() {
             Nextwave
           </span>
           <div className="flex-1 h-px bg-white/10" />
+        </div>
+
+        <div className="flex flex-row gap-3">
+          <Link
+            href="/dashboard/compose"
+            className="group relative flex items-center justify-center w-44 py-3.5 bg-white text-black font-mono font-bold text-xs tracking-[0.2em] uppercase whitespace-nowrap transition-all duration-200 hover:bg-zinc-100 active:bg-zinc-200"
+          >
+            <span className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-2 h-2 bg-emerald-400 transition-opacity opacity-0 group-hover:opacity-100" />
+            New Dispatch
+          </Link>
+          <Link
+            href="/dashboard/timeline"
+            className="group relative flex items-center justify-center w-44 py-3.5 border border-white/20 text-white font-mono font-bold text-xs tracking-[0.2em] uppercase whitespace-nowrap transition-all duration-200 hover:border-white/60 hover:bg-white/5 active:bg-white/10"
+          >
+            <span className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-white/20 transition-colors group-hover:bg-white/60" />
+            The Feed
+          </Link>
         </div>
 
         <div className="flex items-center gap-8 border-t border-white/5 pt-8">
