@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
-import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { SecondaryButton } from "@/components/ui/SecondaryButton";
+import { HomeActions } from "@/components/ui/HomeActions";
 import { SectionDivider } from "@/components/ui/SectionDivider";
 import { StatsRow } from "@/components/ui/StatsRow";
 
@@ -8,7 +7,7 @@ export default function Home() {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center bg-[#080808] text-white overflow-hidden selection:bg-white selection:text-black">
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-white/3 blur-3xl" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vmin] h-[60vmin] rounded-full bg-white/3 blur-3xl" />
         <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-white/20 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
       </div>
@@ -51,16 +50,7 @@ export default function Home() {
             <SectionDivider label="Select Destination" />
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full">
-            <PrimaryButton
-              label="Get Started"
-              className="w-full sm:w-[240px] whitespace-nowrap"
-            />
-            <SecondaryButton
-              label="View Blogs"
-              className="w-full sm:w-[240px] whitespace-nowrap"
-            />
-          </div>
+          <HomeActions />
 
           <p className="font-mono text-[9px] tracking-[0.3em] text-white/30 text-center w-full">
             OPERATIONAL // SYSTEMS NORMAL
