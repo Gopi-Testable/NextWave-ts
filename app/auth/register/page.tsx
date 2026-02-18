@@ -1,6 +1,7 @@
 "use client";
 
 import { useToast } from "@/components/providers/ToastProvider";
+import OAuthButtons from "@/components/ui/OAuthButtons";
 import { registerSchema, type RegisterInput } from "@/lib/validators/register";
 import { useSignUp } from "@clerk/nextjs";
 import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
@@ -27,7 +28,6 @@ export default function RegisterPage() {
   const onSubmit = async (data: RegisterInput) => {
     if (!isLoaded) return;
     setIsSubmitting(true);
-
     try {
       await signUp.create({
         firstName: data.firstName,
@@ -36,9 +36,7 @@ export default function RegisterPage() {
         emailAddress: data.email,
         password: data.password,
       });
-
       await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
-
       toast("Verification code sent to your email", "info");
       router.push("/auth/verify");
     } catch (err) {
@@ -78,7 +76,21 @@ export default function RegisterPage() {
       <div className="absolute bottom-8 left-8 w-16 h-16 border-l border-b border-white/15 hidden md:block" />
       <div className="absolute bottom-8 right-8 w-16 h-16 border-r border-b border-white/15 hidden md:block" />
 
-      <div className="relative z-10 flex flex-col items-center gap-10 px-6 w-full max-w-md py-16">
+      <div className="relative z-10 flex flex-col items-center gap-8 px-6 w-full max-w-md py-16">
+        <div className="flex items-center justify-between w-full">
+          <Link
+            href="/"
+            className="font-mono font-black text-xl tracking-tight uppercase text-white hover:text-white/70 transition-colors duration-200"
+          >
+            NextWave
+          </Link>
+          <Link
+            href="/auth/login"
+            className="font-mono font-black text-xl tracking-tight uppercase text-white/30 hover:text-white/60 transition-colors duration-200"
+          >
+            Sign In
+          </Link>
+        </div>
         <div className="flex flex-col items-center gap-4">
           <div className="flex items-center gap-2 border border-white/10 bg-white/3 px-4 py-1.5 backdrop-blur-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -92,6 +104,16 @@ export default function RegisterPage() {
           <p className="font-mono text-xs tracking-[0.25em] uppercase text-white/40 text-center">
             Join the terminal
           </p>
+        </div>
+
+        <OAuthButtons mode="sign-up" />
+
+        <div className="flex items-center gap-4 w-full">
+          <div className="flex-1 h-px bg-white/10" />
+          <span className="text-[9px] tracking-[0.4em] uppercase font-mono text-white/30">
+            Or continue with email
+          </span>
+          <div className="flex-1 h-px bg-white/10" />
         </div>
 
         <form
@@ -209,14 +231,6 @@ export default function RegisterPage() {
             </button>
           </div>
         </form>
-
-        <div className="flex items-center gap-4 w-full">
-          <div className="flex-1 h-px bg-white/10" />
-          <span className="text-[9px] tracking-[0.4em] uppercase font-mono text-white/30">
-            Or
-          </span>
-          <div className="flex-1 h-px bg-white/10" />
-        </div>
 
         <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-white/30">
           Already have an account?{" "}
