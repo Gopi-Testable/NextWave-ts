@@ -36,7 +36,7 @@ export default function LoginPage() {
 
       if (result.status === "complete") {
         await setActive({ session: result.createdSessionId });
-        success("Welcome back.");
+        success("Login successful.");
         router.push("/dashboard");
       } else {
         toastError("Additional verification required.");
@@ -131,6 +131,14 @@ export default function LoginPage() {
                 {errors.password.message}
               </span>
             )}
+            <div className="flex justify-end">
+              <Link
+                href="/auth/forgot-password"
+                className="font-mono text-[9px] tracking-[0.25em] uppercase text-white/30 hover:text-white/60 transition-colors duration-200"
+              >
+                Forgot Password?
+              </Link>
+            </div>
           </div>
 
           <div className="pt-2">
