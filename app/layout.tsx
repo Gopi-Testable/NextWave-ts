@@ -1,5 +1,6 @@
 import ConvexClientProvider from "@/components/providers/ConvexClientProvider";
 import GlobalLoadingProvider from "@/components/providers/GlobalLoadingProvider";
+import ToastProvider from "@/components/providers/ToastProvider";
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -32,7 +33,9 @@ export default function RootLayout({
       >
         <ClerkProvider>
           <ConvexClientProvider>
-            <GlobalLoadingProvider>{children}</GlobalLoadingProvider>
+            <ToastProvider>
+              <GlobalLoadingProvider>{children}</GlobalLoadingProvider>
+            </ToastProvider>
           </ConvexClientProvider>
         </ClerkProvider>
       </body>

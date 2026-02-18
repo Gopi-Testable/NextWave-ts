@@ -1,9 +1,23 @@
+"use client";
+
+import { useToast } from "@/components/providers/ToastProvider";
 import { Badge } from "@/components/ui/Badge";
 import { HomeActions } from "@/components/ui/HomeActions";
 import { SectionDivider } from "@/components/ui/SectionDivider";
 import { StatsRow } from "@/components/ui/StatsRow";
+import { useEffect, useRef } from "react";
 
 export default function Home() {
+  const { success } = useToast();
+  const hasShown = useRef(false);
+
+  useEffect(() => {
+    if (!hasShown.current) {
+      success("WELCOME TO NEXTWAVE");
+      hasShown.current = true;
+    }
+  }, [success]);
+
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center bg-[#080808] text-white overflow-hidden selection:bg-white selection:text-black">
       <div className="absolute inset-0 pointer-events-none">
