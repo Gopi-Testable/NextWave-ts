@@ -34,9 +34,8 @@ export function SystemLoader({ isLoading }: { isLoading: boolean }) {
       <div
         className="absolute inset-0 opacity-[0.05] pointer-events-none"
         style={{
-          backgroundImage:
-            "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-          backgroundSize: "40px 40px",
+          backgroundImage: "radial-gradient(#fff 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
         }}
       />
 
@@ -87,4 +86,3 @@ export function SystemLoader({ isLoading }: { isLoading: boolean }) {
     </div>
   );
 }
-

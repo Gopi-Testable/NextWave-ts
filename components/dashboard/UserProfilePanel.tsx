@@ -10,6 +10,7 @@ import {
 } from "@clerk/nextjs/errors";
 import { SessionVerificationLevel } from "@clerk/types";
 import { useMutation } from "convex/react";
+import { Check, Share2 } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -30,6 +31,7 @@ export default function UserProfilePanel() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [hasCopied, setHasCopied] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [verification, setVerification] = useState<VerificationState | null>(
     null,
@@ -135,6 +137,14 @@ export default function UserProfilePanel() {
     success("Successfully signed out.");
     await signOut();
     router.push("/auth/login");
+  };
+
+  const handleShare = () => {
+    if (typeof window === "undefined" || !user?.username) return;
+    const url = `${window.location.origin}/u/${user.username}`;
+    navigator.clipboard.writeText(url);
+    setHasCopied(true);
+    setTimeout(() => setHasCopied(false), 2000);
   };
 
   if (!isLoaded) {
@@ -330,6 +340,16 @@ export default function UserProfilePanel() {
               >
                 <span className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-white/20 group-hover:bg-white/60 transition-colors" />
                 Edit Profile
+              </button>
+              <button
+                onClick={handleShare}
+                className="group relative flex items-center justify-center w-full py-3 border border-white/20 text-white font-mono font-bold text-xs tracking-[0.2em] uppercase transition-all duration-200 hover:border-white/60 hover:bg-white/5"
+              >
+                <span className="absolute bottom-0 left-0 -translate-x-1/2 translate-y-1/2 w-1.5 h-1.5 bg-white/20 group-hover:bg-white/60 transition-colors" />
+                <div className="flex items-center gap-2">
+                  {hasCopied ? <Check size={12} /> : <Share2 size={12} />}
+                  {hasCopied ? "Copied Link" : "Share Profile"}
+                </div>
               </button>
               <button
                 onClick={handleSignOut}

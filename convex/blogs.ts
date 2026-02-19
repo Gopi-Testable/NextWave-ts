@@ -255,3 +255,113 @@ export const listByAuthor = query({
     );
   },
 });
+
+export const listPublicByAuthorId = query({
+  args: { authorId: v.id("users") },
+  handler: async (ctx, { authorId }) => {
+    const blogs = await ctx.db
+      .query("blogs")
+      .withIndex("byAuthorAndStatus", (q) =>
+        q.eq("authorId", authorId).eq("status", "published"),
+      )
+      .order("desc")
+      .collect();
+
+    return await Promise.all(
+      blogs.map(async (blog) => ({
+        ...blog,
+        coverImageUrl: blog.coverImageId
+          ? await ctx.storage.getUrl(blog.coverImageId)
+          : null,
+      })),
+    );
+  },
+});
+
+export const listPublished = query({
+  args: {
+    tag: v.optional(v.string()),
+    cursor: v.optional(v.string()),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, { tag, limit = 12 }) => {
+    const all = await ctx.db
+      .query("blogs")
+      .withIndex("byStatus", (q) => q.eq("status", "published"))
+      .order("desc")
+      .collect();
+
+    const filtered = tag ? all.filter((b) => b.tags.includes(tag)) : all;
+
+    const withMeta = await Promise.all(
+      filtered.slice(0, limit).map(async (blog) => {
+        const author = await ctx.db.get(blog.authorId);
+        return {
+          ...blog,
+          coverImageUrl: blog.coverImageId
+            ? await ctx.storage.getUrl(blog.coverImageId)
+            : null,
+          authorName:
+            [author?.firstName, author?.lastName].filter(Boolean).join(" ") ||
+            author?.username ||
+            "Author",
+          authorUsername: author?.username ?? null,
+        };
+      }),
+    );
+
+    return {
+      blogs: withMeta,
+      totalCount: filtered.length,
+    };
+  },
+});
+
+export const getPublishedBySlug = query({
+  args: { slug: v.string() },
+  handler: async (ctx, { slug }) => {
+    const blog = await ctx.db
+      .query("blogs")
+      .withIndex("bySlug", (q) => q.eq("slug", slug))
+      .unique();
+
+    if (!blog || blog.status !== "published") return null;
+
+    const author = await ctx.db.get(blog.authorId);
+
+    const contentImageUrls: Record<string, string> = {};
+    for (const imgId of blog.contentImageIds) {
+      const url = await ctx.storage.getUrl(imgId);
+      if (url) contentImageUrls[imgId] = url;
+    }
+
+    return {
+      ...blog,
+      coverImageUrl: blog.coverImageId
+        ? await ctx.storage.getUrl(blog.coverImageId)
+        : null,
+      authorName:
+        [author?.firstName, author?.lastName].filter(Boolean).join(" ") ||
+        author?.username ||
+        "Author",
+      authorUsername: author?.username ?? null,
+      authorImageUrl: author?.imageUrl ?? null,
+      contentImageUrls,
+    };
+  },
+});
+
+export const getAllPublishedTags = query({
+  args: {},
+  handler: async (ctx) => {
+    const blogs = await ctx.db
+      .query("blogs")
+      .withIndex("byStatus", (q) => q.eq("status", "published"))
+      .collect();
+    const tagSet = new Set<string>();
+    for (const blog of blogs) {
+      for (const tag of blog.tags) tagSet.add(tag);
+    }
+    return Array.from(tagSet).sort();
+  },
+});

@@ -11,6 +11,7 @@
 import type * as blogs from "../blogs.js";
 import type * as http from "../http.js";
 import type * as users from "../users.js";
+import type * as views from "../views.js";
 
 import type {
   ApiFromModules,
@@ -22,6 +23,7 @@ declare const fullApi: ApiFromModules<{
   blogs: typeof blogs;
   http: typeof http;
   users: typeof users;
+  views: typeof views;
 }>;
 
 /**

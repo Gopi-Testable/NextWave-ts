@@ -13,7 +13,8 @@ export default defineSchema({
     updatedAt: v.number(),
   })
     .index("byClerkId", ["clerkId"])
-    .index("byEmail", ["email"]),
+    .index("byEmail", ["email"])
+    .index("byUsername", ["username"]),
 
   blogs: defineTable({
     authorId: v.id("users"),
@@ -40,4 +41,13 @@ export default defineSchema({
     .index("bySlug", ["slug"])
     .index("byStatus", ["status"])
     .index("byAuthorAndStatus", ["authorId", "status"]),
+
+  views: defineTable({
+    type: v.union(v.literal("blog"), v.literal("profile")),
+    targetId: v.string(),
+    fingerprint: v.string(),
+    createdAt: v.number(),
+  })
+    .index("byTarget", ["targetId"])
+    .index("byTargetAndFingerprint", ["targetId", "fingerprint"]),
 });

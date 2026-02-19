@@ -2,15 +2,18 @@
 
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import {
   Calendar,
+  Check,
   CheckCircle2,
   Clock,
   Edit3,
   ExternalLink,
+  Eye,
   FileText,
   Loader2,
+  Share2,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -107,6 +110,9 @@ export default function BlogCard({
   const remove = useMutation(api.blogs.remove);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [hasCopied, setHasCopied] = useState(false);
+
+  const viewCount = useQuery(api.views.getBlogViews, { blogId: blog._id });
 
   const cfg = STATUS_CONFIG[blog.status];
   const wc = wordCount(blog.content);
@@ -230,17 +236,44 @@ export default function BlogCard({
               <span className="font-mono text-[8px] tracking-[0.25em] uppercase text-white/12">
                 /{blog.slug}
               </span>
+              <div className="flex items-center gap-1.5 text-white/18 pl-2 border-l border-white/10">
+                <Eye size={9} />
+                <span className="font-mono text-[8px] tracking-[0.3em] uppercase">
+                  {viewCount ?? 0} views
+                </span>
+              </div>
             </div>
 
-            {/* Action buttons — reduced opacity at rest, full on hover */}
             <div className="flex items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity duration-200">
               {blog.status === "published" && (
-                <button
-                  title="View published"
-                  className="flex items-center justify-center w-8 h-8 border border-white/10 text-white/35 hover:border-white/30 hover:text-white/80 hover:bg-white/[0.04] transition-all duration-150"
-                >
-                  <ExternalLink size={12} strokeWidth={1.75} />
-                </button>
+                <>
+                  <Link
+                    href={`/explore/${blog.slug}`}
+                    target="_blank"
+                    title="View published"
+                    className="flex items-center justify-center w-8 h-8 border border-white/10 text-white/35 hover:border-white/30 hover:text-white/80 hover:bg-white/4 transition-all duration-150"
+                  >
+                    <ExternalLink size={12} strokeWidth={1.75} />
+                  </Link>
+                  <button
+                    onClick={() => {
+                      if (typeof window !== "undefined") {
+                        const url = `${window.location.origin}/explore/${blog.slug}`;
+                        navigator.clipboard.writeText(url);
+                        setHasCopied(true);
+                        setTimeout(() => setHasCopied(false), 2000);
+                      }
+                    }}
+                    title="Copy link"
+                    className="flex items-center justify-center w-8 h-8 border border-white/10 text-white/35 hover:border-white/30 hover:text-white/80 hover:bg-white/4 transition-all duration-150"
+                  >
+                    {hasCopied ? (
+                      <Check size={12} strokeWidth={1.75} />
+                    ) : (
+                      <Share2 size={12} strokeWidth={1.75} />
+                    )}
+                  </button>
+                </>
               )}
 
               <Link
@@ -268,7 +301,11 @@ export default function BlogCard({
                     className="flex items-center gap-1.5 px-3 h-8 bg-red-500/15 border border-red-500/30 text-red-400 hover:bg-red-500/25 font-mono font-bold text-[9px] tracking-[0.2em] uppercase transition-all duration-150 disabled:opacity-50"
                   >
                     {deleteLoading ? (
-                      <Loader2 size={10} className="animate-spin" strokeWidth={2} />
+                      <Loader2
+                        size={10}
+                        className="animate-spin"
+                        strokeWidth={2}
+                      />
                     ) : (
                       <Trash2 size={10} strokeWidth={2} />
                     )}

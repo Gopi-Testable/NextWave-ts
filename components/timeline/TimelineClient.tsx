@@ -2,7 +2,7 @@
 
 import { api } from "@/convex/_generated/api";
 import { useQuery } from "convex/react";
-import { ArrowLeft, FileText, Plus } from "lucide-react";
+import { ArrowLeft, Check, FileText, Plus, Share2, User } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import BlogCard from "./BlogCard";
@@ -20,18 +20,33 @@ const TABS: { id: FilterTab; label: string }[] = [
 export default function TimelineClient() {
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [hasCopiedProfile, setHasCopiedProfile] = useState(false);
 
   const blogs = useQuery(api.blogs.listByAuthor, {
     status: activeTab === "all" ? undefined : activeTab,
   });
 
   const allBlogs = useQuery(api.blogs.listByAuthor, {});
+  const user = useQuery(api.users.current);
+  const totalViews = useQuery(
+    api.views.getTotalViews,
+    user ? { userId: user._id } : "skip",
+  );
+
   const counts = {
     all: allBlogs?.length ?? 0,
     published: allBlogs?.filter((b) => b.status === "published").length ?? 0,
     scheduled: allBlogs?.filter((b) => b.status === "scheduled").length ?? 0,
     draft: allBlogs?.filter((b) => b.status === "draft").length ?? 0,
   };
+
+  const avgReadTime =
+    allBlogs && allBlogs.length > 0
+      ? Math.round(
+          allBlogs.reduce((acc, b) => acc + (b.readingTimeMinutes || 0), 0) /
+            allBlogs.length,
+        )
+      : 0;
 
   const isLoading = blogs === undefined;
 
@@ -44,9 +59,8 @@ export default function TimelineClient() {
         <div
           className="absolute inset-0 opacity-[0.03]"
           style={{
-            backgroundImage:
-              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
+            backgroundImage: "radial-gradient(#fff 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
           }}
         />
       </div>
@@ -57,7 +71,6 @@ export default function TimelineClient() {
       <div className="fixed bottom-8 right-8 w-12 h-12 border-r border-b border-white/8 hidden lg:block z-0" />
 
       <div className="relative z-10 max-w-5xl mx-auto px-6 lg:px-8">
-        {/* ── Top nav bar ── */}
         <div className="flex items-center justify-between h-16 border-b border-white/[0.07]">
           <div className="flex items-center gap-4">
             <Link
@@ -70,6 +83,20 @@ export default function TimelineClient() {
               </span>
             </Link>
             <div className="w-px h-4 bg-white/10" />
+            {user?.username && (
+              <>
+                <Link
+                  href={`/u/${user.username}`}
+                  className="flex items-center gap-2 text-white/35 hover:text-white/70 transition-colors duration-200"
+                >
+                  <User size={13} />
+                  <span className="font-mono text-[10px] tracking-[0.3em] uppercase">
+                    Profile
+                  </span>
+                </Link>
+                <div className="w-px h-4 bg-white/10" />
+              </>
+            )}
             <div className="flex items-center gap-2">
               <FileText size={11} className="text-white/25" />
               <span className="font-mono text-[10px] tracking-[0.35em] uppercase text-white/40">
@@ -78,17 +105,33 @@ export default function TimelineClient() {
             </div>
           </div>
 
-          <Link
-            href="/dashboard/compose"
-            className="group relative flex items-center gap-2 px-4 h-8 bg-white text-black font-mono font-bold text-[9px] tracking-[0.2em] uppercase transition-all duration-200 hover:bg-zinc-100"
-          >
-            <span className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-1.5 h-1.5 bg-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity" />
-            <Plus size={11} />
-            New Dispatch
-          </Link>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => {
+                if (typeof window !== "undefined" && user?.username) {
+                  const url = `${window.location.origin}/u/${user.username}`;
+                  navigator.clipboard.writeText(url);
+                  setHasCopiedProfile(true);
+                  setTimeout(() => setHasCopiedProfile(false), 2000);
+                }
+              }}
+              className="group relative flex items-center gap-2 px-4 h-8 border border-white/10 text-white/40 font-mono font-bold text-[9px] tracking-[0.2em] uppercase transition-all duration-200 hover:bg-white/5 hover:text-white/70"
+            >
+              <span className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-1.5 h-1.5 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+              {hasCopiedProfile ? <Check size={11} /> : <Share2 size={11} />}
+              {hasCopiedProfile ? "Copied" : "Share Profile"}
+            </button>
+            <Link
+              href="/dashboard/compose"
+              className="group relative flex items-center gap-2 px-4 h-8 bg-white text-black font-mono font-bold text-[9px] tracking-[0.2em] uppercase transition-all duration-200 hover:bg-zinc-100"
+            >
+              <span className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-1.5 h-1.5 bg-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Plus size={11} />
+              New Dispatch
+            </Link>
+          </div>
         </div>
 
-        {/* ── Page title block ── */}
         <div className="pt-12 pb-10">
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-3">
@@ -108,9 +151,15 @@ export default function TimelineClient() {
 
             <div className="flex items-end gap-8 pb-1 shrink-0">
               {[
-                { stat: counts.published.toString(), label: "Published" },
-                { stat: counts.scheduled.toString(), label: "Queued" },
-                { stat: counts.draft.toString(), label: "Drafts" },
+                {
+                  stat: (totalViews?.blogs ?? 0).toLocaleString(),
+                  label: "Content Views",
+                },
+                {
+                  stat: (totalViews?.profile ?? 0).toLocaleString(),
+                  label: "Profile Views",
+                },
+                { stat: `${avgReadTime}m`, label: "Avg Read Time" },
               ].map(({ stat, label }) => (
                 <div key={label} className="flex flex-col items-end gap-1">
                   <span className="font-mono font-black text-xl text-white/70">
@@ -125,7 +174,6 @@ export default function TimelineClient() {
           </div>
         </div>
 
-        {/* ── Filter tabs ── */}
         <div className="flex items-center gap-0 border-b border-white/[0.07] mb-8">
           {TABS.map((tab) => (
             <button
@@ -156,7 +204,6 @@ export default function TimelineClient() {
           ))}
         </div>
 
-        {/* ── Blog grid ── */}
         {isLoading ? (
           <LoadingSkeleton />
         ) : blogs.length === 0 ? (

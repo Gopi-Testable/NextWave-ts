@@ -14,6 +14,16 @@ export const current = query({
   },
 });
 
+export const getByUsername = query({
+  args: { username: v.string() },
+  handler: async (ctx, { username }) => {
+    return await ctx.db
+      .query("users")
+      .withIndex("byUsername", (q) => q.eq("username", username))
+      .unique();
+  },
+});
+
 export const upsertUser = mutation({
   args: {
     clerkId: v.string(),
@@ -68,7 +78,10 @@ export const upsertFromClerk = internalMutation({
 
     const existing = await userByClerkId(ctx, data.id);
     if (existing === null) {
-      await ctx.db.insert("users", { ...userAttributes, createdAt: Date.now() });
+      await ctx.db.insert("users", {
+        ...userAttributes,
+        createdAt: Date.now(),
+      });
     } else {
       await ctx.db.patch(existing._id, userAttributes);
     }
