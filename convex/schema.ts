@@ -14,4 +14,30 @@ export default defineSchema({
   })
     .index("byClerkId", ["clerkId"])
     .index("byEmail", ["email"]),
+
+  blogs: defineTable({
+    authorId: v.id("users"),
+    title: v.string(),
+    slug: v.string(),
+    excerpt: v.optional(v.string()),
+    content: v.string(),
+    coverImageId: v.optional(v.id("_storage")),
+    contentImageIds: v.array(v.id("_storage")),
+    status: v.union(
+      v.literal("draft"),
+      v.literal("published"),
+      v.literal("scheduled"),
+    ),
+    scheduledAt: v.optional(v.number()),
+    publishedAt: v.optional(v.number()),
+    scheduledFunctionId: v.optional(v.id("_scheduled_functions")),
+    tags: v.array(v.string()),
+    readingTimeMinutes: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("byAuthorId", ["authorId"])
+    .index("bySlug", ["slug"])
+    .index("byStatus", ["status"])
+    .index("byAuthorAndStatus", ["authorId", "status"]),
 });
