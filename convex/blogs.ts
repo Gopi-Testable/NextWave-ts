@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
-import { getCurrentUserOrThrow } from "./users";
+import { getCurrentUser, getCurrentUserOrThrow } from "./users";
 
 function computeReadingTime(content: string): number {
   const words = content.trim().split(/\s+/).length;
@@ -281,17 +281,35 @@ export const listPublicByAuthorId = query({
 export const listPublished = query({
   args: {
     tag: v.optional(v.string()),
-    cursor: v.optional(v.string()),
+    search: v.optional(v.string()),
+    sort: v.optional(v.string()),
     limit: v.optional(v.number()),
   },
-  handler: async (ctx, { tag, limit = 12 }) => {
-    const all = await ctx.db
-      .query("blogs")
-      .withIndex("byStatus", (q) => q.eq("status", "published"))
-      .order("desc")
-      .collect();
+  handler: async (ctx, { tag, search, sort, limit = 12 }) => {
+    let blogs;
 
-    const filtered = tag ? all.filter((b) => b.tags.includes(tag)) : all;
+    if (search) {
+      blogs = await ctx.db
+        .query("blogs")
+        .withSearchIndex("search_title", (q) =>
+          q.search("title", search).eq("status", "published"),
+        )
+        .collect();
+    } else if (sort === "trending") {
+      blogs = await ctx.db
+        .query("blogs")
+        .withIndex("byStatusAndUpvotes", (q) => q.eq("status", "published"))
+        .order("desc")
+        .collect();
+    } else {
+      blogs = await ctx.db
+        .query("blogs")
+        .withIndex("byStatus", (q) => q.eq("status", "published"))
+        .order("desc")
+        .collect();
+    }
+
+    const filtered = tag ? blogs.filter((b) => b.tags.includes(tag)) : blogs;
 
     const withMeta = await Promise.all(
       filtered.slice(0, limit).map(async (blog) => {
@@ -363,5 +381,61 @@ export const getAllPublishedTags = query({
       for (const tag of blog.tags) tagSet.add(tag);
     }
     return Array.from(tagSet).sort();
+  },
+});
+
+export const toggleVote = mutation({
+  args: {
+    blogId: v.id("blogs"),
+    type: v.union(v.literal("up"), v.literal("down")),
+  },
+  handler: async (ctx, { blogId, type }) => {
+    const user = await getCurrentUserOrThrow(ctx);
+    const blog = await ctx.db.get(blogId);
+    if (!blog) throw new Error("Blog not found");
+
+    const existingVote = await ctx.db
+      .query("votes")
+      .withIndex("byUserAndBlog", (q) =>
+        q.eq("userId", user._id).eq("blogId", blogId),
+      )
+      .unique();
+
+    if (existingVote) {
+      if (existingVote.type === type) {
+        await ctx.db.delete(existingVote._id);
+        const field = type === "up" ? "upvotes" : "downvotes";
+        const count = (blog[field] || 0) - 1;
+        await ctx.db.patch(blogId, { [field]: Math.max(0, count) });
+      } else {
+        await ctx.db.patch(existingVote._id, { type });
+        const oldType = existingVote.type;
+        const oldField = oldType === "up" ? "upvotes" : "downvotes";
+        const newField = type === "up" ? "upvotes" : "downvotes";
+        await ctx.db.patch(blogId, {
+          [oldField]: Math.max(0, (blog[oldField] || 0) - 1),
+          [newField]: (blog[newField] || 0) + 1,
+        });
+      }
+    } else {
+      await ctx.db.insert("votes", { blogId, userId: user._id, type });
+      const field = type === "up" ? "upvotes" : "downvotes";
+      await ctx.db.patch(blogId, { [field]: (blog[field] || 0) + 1 });
+    }
+  },
+});
+
+export const getBlogVote = query({
+  args: { blogId: v.id("blogs") },
+  handler: async (ctx, { blogId }) => {
+    const user = await getCurrentUser(ctx);
+    if (!user) return null;
+    const vote = await ctx.db
+      .query("votes")
+      .withIndex("byUserAndBlog", (q) =>
+        q.eq("userId", user._id).eq("blogId", blogId),
+      )
+      .unique();
+    return vote?.type ?? null;
   },
 });

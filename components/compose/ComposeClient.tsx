@@ -344,7 +344,6 @@ function ComposeEditor({
               className="w-full bg-transparent font-mono font-black text-[clamp(1.6rem,3.5vw,2.6rem)] tracking-tight leading-[1.05] uppercase text-white placeholder:text-white/20 focus:outline-none pb-1 transition-colors duration-200"
             />
 
-            {/* Divider between title and slug */}
             <div className="mt-4 mb-3 h-px bg-white/6" />
 
             <div className="flex items-center gap-3">

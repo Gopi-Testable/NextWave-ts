@@ -2,8 +2,10 @@
 
 import { api } from "@/convex/_generated/api";
 import { useViewTracking } from "@/lib/hooks/useViewTracking";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import {
+  ArrowBigDown,
+  ArrowBigUp,
   ArrowLeft,
   Calendar,
   Check,
@@ -164,6 +166,32 @@ export default function BlogReaderClient({ slug }: BlogReaderClientProps) {
     blog ? { blogId: blog._id } : "skip",
   );
 
+  const toggleVote = useMutation(api.blogs.toggleVote);
+  const userVote = useQuery(
+    api.blogs.getBlogVote,
+    blog ? { blogId: blog._id } : "skip",
+  );
+  const [localVote, setLocalVote] = useState<"up" | "down" | null>(null);
+  const [prevUserVote, setPrevUserVote] = useState(userVote);
+
+  if (userVote !== undefined && userVote !== prevUserVote) {
+    setPrevUserVote(userVote);
+    setLocalVote(userVote);
+  }
+
+  const handleVote = async (type: "up" | "down") => {
+    if (!blog) return;
+    const previousVote = localVote;
+    setLocalVote(previousVote === type ? null : type);
+    try {
+      await toggleVote({ blogId: blog._id, type });
+    } catch {
+      setLocalVote(previousVote);
+    }
+  };
+
+  const score = blog ? (blog.upvotes || 0) - (blog.downvotes || 0) : 0;
+
   const handleShare = () => {
     if (typeof window === "undefined") return;
     navigator.clipboard.writeText(window.location.href);
@@ -290,6 +318,47 @@ export default function BlogReaderClient({ slug }: BlogReaderClientProps) {
             </div>
 
             <div className="flex items-center gap-5">
+              <div className="flex items-center gap-2 border border-white/10 px-2 py-1 bg-white/3">
+                <button
+                  onClick={() => handleVote("up")}
+                  className={`transition-colors ${
+                    localVote === "up"
+                      ? "text-emerald-400"
+                      : "text-white/20 hover:text-white/60"
+                  }`}
+                >
+                  <ArrowBigUp
+                    size={16}
+                    className={localVote === "up" ? "fill-current" : ""}
+                  />
+                </button>
+                <span
+                  className={`font-mono text-xs font-bold ${
+                    score > 0
+                      ? "text-emerald-400"
+                      : score < 0
+                        ? "text-red-400"
+                        : "text-white/40"
+                  }`}
+                >
+                  {score > 0 ? "+" : ""}
+                  {score}
+                </span>
+                <button
+                  onClick={() => handleVote("down")}
+                  className={`transition-colors ${
+                    localVote === "down"
+                      ? "text-red-400"
+                      : "text-white/20 hover:text-white/60"
+                  }`}
+                >
+                  <ArrowBigDown
+                    size={16}
+                    className={localVote === "down" ? "fill-current" : ""}
+                  />
+                </button>
+              </div>
+
               {blog.publishedAt && (
                 <div className="flex items-center gap-1.5 text-white/25">
                   <Calendar size={10} />

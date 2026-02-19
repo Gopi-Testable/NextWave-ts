@@ -34,13 +34,28 @@ export default defineSchema({
     scheduledFunctionId: v.optional(v.id("_scheduled_functions")),
     tags: v.array(v.string()),
     readingTimeMinutes: v.number(),
+    upvotes: v.optional(v.number()),
+    downvotes: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index("byAuthorId", ["authorId"])
     .index("bySlug", ["slug"])
     .index("byStatus", ["status"])
-    .index("byAuthorAndStatus", ["authorId", "status"]),
+    .index("byAuthorAndStatus", ["authorId", "status"])
+    .index("byStatusAndUpvotes", ["status", "upvotes"])
+    .searchIndex("search_title", {
+      searchField: "title",
+      filterFields: ["status"],
+    }),
+
+  votes: defineTable({
+    blogId: v.id("blogs"),
+    userId: v.id("users"),
+    type: v.union(v.literal("up"), v.literal("down")),
+  })
+    .index("byBlog", ["blogId"])
+    .index("byUserAndBlog", ["userId", "blogId"]),
 
   views: defineTable({
     type: v.union(v.literal("blog"), v.literal("profile")),
