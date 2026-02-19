@@ -34,6 +34,21 @@ export const upsertUser = mutation({
   },
 });
 
+export const updateUser = mutation({
+  args: {
+    clerkId: v.string(),
+    firstName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
+    username: v.optional(v.string()),
+    imageUrl: v.optional(v.string()),
+  },
+  async handler(ctx, args) {
+    const existing = await userByClerkId(ctx, args.clerkId);
+    if (!existing) return;
+    await ctx.db.patch(existing._id, { ...args, updatedAt: Date.now() });
+  },
+});
+
 export const upsertFromClerk = internalMutation({
   args: { data: v.any() as Validator<UserJSON> },
   async handler(ctx, { data }) {
@@ -53,10 +68,7 @@ export const upsertFromClerk = internalMutation({
 
     const existing = await userByClerkId(ctx, data.id);
     if (existing === null) {
-      await ctx.db.insert("users", {
-        ...userAttributes,
-        createdAt: Date.now(),
-      });
+      await ctx.db.insert("users", { ...userAttributes, createdAt: Date.now() });
     } else {
       await ctx.db.patch(existing._id, userAttributes);
     }

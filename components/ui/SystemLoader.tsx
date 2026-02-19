@@ -40,10 +40,10 @@ export function SystemLoader({ isLoading }: { isLoading: boolean }) {
         }}
       />
 
-      <div className="absolute top-12 left-12 w-8 h-8 border-l border-t border-white/20 hidden md:block" />
-      <div className="absolute top-12 right-12 w-8 h-8 border-r border-t border-white/20 hidden md:block" />
-      <div className="absolute bottom-12 left-12 w-8 h-8 border-l border-b border-white/20 hidden md:block" />
-      <div className="absolute bottom-12 right-12 w-8 h-8 border-r border-b border-white/20 hidden md:block" />
+      <div className="absolute top-12 left-12 w-8 h-8 border-l border-t border-white/20 hidden lg:block" />
+      <div className="absolute top-12 right-12 w-8 h-8 border-r border-t border-white/20 hidden lg:block" />
+      <div className="absolute bottom-12 left-12 w-8 h-8 border-l border-b border-white/20 hidden lg:block" />
+      <div className="absolute bottom-12 right-12 w-8 h-8 border-r border-b border-white/20 hidden lg:block" />
 
       <div className="relative flex flex-col items-center gap-8 w-full max-w-sm px-6">
         <div className="flex items-center gap-3 border border-white/10 bg-[#080808] px-4 py-2">
@@ -87,3 +87,4 @@ export function SystemLoader({ isLoading }: { isLoading: boolean }) {
     </div>
   );
 }
+
